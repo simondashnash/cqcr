@@ -11,6 +11,10 @@ cqc_get_data <- function(query, verbose, type, clean_names, page_size = 500) {
 
   cont <- cqc_query_construction(query2)
 
+  if (is.null(cont) || "error_message" %in% names(cont)) {
+    return(NULL)
+  }
+
   if (cont$totalPages > 1) {
     if (verbose == TRUE) {
       message(paste("Downloading 1 of", cont$totalPages))

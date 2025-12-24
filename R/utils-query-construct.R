@@ -21,25 +21,26 @@ cqc_query_construction <- function(query) {
 
   if (httr::status_code(x) != "200") {
       # Log the error message and URL or any other useful information
-      error_message <- paste("Request returned error code:", httr::status_code(x))
+      error_text <- httr::content(x, "text", encoding = "UTF-8")
+      error_message <- paste("Request returned error code:", httr::status_code(x), error_text)
       request_url <- query2  # or use x$url if available
 
-      # If the cqcr_errors data frame does not exist, create it
-      if (!exists("cqcr_errors")) {
-        cqcr_errors <- data.frame(
+      if (!exists("cqcr_errors", envir = .GlobalEnv)) {
+        assign("cqcr_errors", data.frame(
           error_message = character(),
           url = character(),
           stringsAsFactors = FALSE
-        )
+        ), envir = .GlobalEnv)
       }
-
-      # Append the error message and URL to the cqcr_errors data frame
-      cqcr_errors <- rbind(cqcr_errors, data.frame(
+      cqcr_errors <- rbind(get("cqcr_errors", envir = .GlobalEnv), data.frame(
         error_message = error_message,
         url = request_url,
         stringsAsFactors = FALSE
-      ))
+   ))
+      assign("cqcr_errors", cqcr_errors, envir = .GlobalEnv)
 
+      warning(paste(error_message, request_url))
+      return(cqcr_errors)
     }
     else {
       # Proceed with fromJSON only if the request was successful
@@ -49,4 +50,3 @@ cqc_query_construction <- function(query) {
       cont
     }
 }
-

@@ -16,6 +16,8 @@ cqc_multi_page_get_data <- function(cont, query, pages_query, verbose, type) {
 
     cont <- cqc_query_construction(query2)
 
+    if (is.null(cont) || "error_message" %in% names(cont)) next
+
     df_list[[seq_list[[i]]]] <- dplyr::bind_rows(data.frame(cont[[type]]))
   }
 
